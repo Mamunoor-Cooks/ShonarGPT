@@ -1,0 +1,5 @@
+{
+  "name": "ShonarGPT",
+  "description": "A powerful multimodal AI assistant with thinking capabilities.",
+  "requestFramePermissions": ["microphone"]
+}
