@@ -16,6 +16,8 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [apiKey, setApiKey] = useState(() => localStorage.getItem("gemini_api_key") || "");
+  const [baseUrl, setBaseUrl] = useState(() => localStorage.getItem("gemini_base_url") || "https://generativelanguage.googleapis.com/v1beta");
+  const [selectedModel, setSelectedModel] = useState(() => localStorage.getItem("gemini_model") || "gemini-3-flash-preview");
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
@@ -45,7 +47,7 @@ export default function App() {
     setIsLoading(true);
 
     try {
-      const response = await sendMessage(input, messages, userMessage.attachments || [], apiKey);
+      const response = await sendMessage(input, messages, userMessage.attachments || [], apiKey, selectedModel, baseUrl);
       setMessages((prev) => [...prev, response]);
     } catch (error: any) {
       console.error("Error sending message:", error);
@@ -128,9 +130,11 @@ export default function App() {
     setAttachments((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSaveApiKey = (e: React.FormEvent) => {
+  const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     localStorage.setItem("gemini_api_key", apiKey);
+    localStorage.setItem("gemini_base_url", baseUrl);
+    localStorage.setItem("gemini_model", selectedModel);
     setShowSettings(false);
   };
 
@@ -171,10 +175,10 @@ export default function App() {
                 <X className="w-5 h-5 text-black/40 hover:text-black transition-colors" />
               </button>
             </div>
-            <form onSubmit={handleSaveApiKey} className="space-y-4">
+            <form onSubmit={handleSaveSettings} className="space-y-6">
               <div>
                 <label className="text-[10px] uppercase tracking-wider font-bold text-black/40 mb-2 block">
-                  Gemini API Key
+                  API Key
                 </label>
                 <input
                   type="password"
@@ -184,12 +188,38 @@ export default function App() {
                   className="w-full px-4 py-3 bg-black/5 border-2 border-transparent rounded-2xl text-sm focus:border-black/10 focus:bg-white outline-none transition-all"
                 />
               </div>
-              <button
-                type="submit"
-                className="w-full py-3 bg-black text-white rounded-2xl text-sm font-bold hover:bg-black/80 transition-all active:scale-[0.98] shadow-lg shadow-black/10"
-              >
-                Save Configuration
-              </button>
+              <div>
+                <label className="text-[10px] uppercase tracking-wider font-bold text-black/40 mb-2 block">
+                  Base URL (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={baseUrl}
+                  onChange={(e) => setBaseUrl(e.target.value)}
+                  placeholder="e.g. https://openrouter.ai/api/v1"
+                  className="w-full px-4 py-3 bg-black/5 border-2 border-transparent rounded-2xl text-sm focus:border-black/10 focus:bg-white outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-wider font-bold text-black/40 mb-2 block">
+                  Model Identifier
+                </label>
+                <input
+                  type="text"
+                  value={selectedModel}
+                  onChange={(e) => setSelectedModel(e.target.value)}
+                  placeholder="e.g. google/gemini-2.0-flash-001"
+                  className="w-full px-4 py-3 bg-black/5 border-2 border-transparent rounded-2xl text-sm focus:border-black/10 focus:bg-white outline-none transition-all"
+                />
+              </div>
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  className="w-full py-4 bg-black text-white rounded-2xl text-sm font-bold hover:bg-black/80 transition-all active:scale-[0.98] shadow-lg shadow-black/10"
+                >
+                  Save Configuration
+                </button>
+              </div>
               <p className="text-[10px] text-black/40 text-center leading-relaxed">
                 Settings are stored locally in your browser session.
               </p>
